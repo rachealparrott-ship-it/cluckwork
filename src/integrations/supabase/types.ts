@@ -26,6 +26,7 @@ export type Database = {
           updated_at: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at: number
           deleted?: boolean
@@ -67,6 +68,7 @@ export type Database = {
           updated_at: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           breed?: string
           breed_uncertain?: boolean
@@ -114,6 +116,7 @@ export type Database = {
           updated_at: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           at: number
           batch_id: string
@@ -154,6 +157,7 @@ export type Database = {
           updated_at: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           batch_id: string
           breed?: string
@@ -192,6 +196,7 @@ export type Database = {
           updated_at: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           capacity?: number
           created_at: number
@@ -219,6 +224,7 @@ export type Database = {
           token: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           timezone?: string
@@ -239,6 +245,7 @@ export type Database = {
           kind: string
           sent_at: string
         }
+        ComputedFields: never
         Insert: {
           batch_id: string
           kind: string
