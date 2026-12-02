@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guidanceForDay, incubationDay, milestonesFor } from "./schedule";
+import { guidanceForDay, incubationDay, milestonesFor, reminderMilestonesFor } from "./schedule";
 
 describe("incubation schedule", () => {
   const ms = milestonesFor("2026-11-01");
@@ -29,5 +29,21 @@ describe("daily chicken guidance", () => {
     expect(guidanceForDay(21).phase).toBe("hatch");
     expect(guidanceForDay(22).phase).toBe("late");
     expect(guidanceForDay(30).phase).toBe("late");
+  });
+});
+
+describe("reminder schedule", () => {
+  it("keeps candling notifications on days 7 and 14", () => {
+    expect(reminderMilestonesFor("2026-11-01").filter((m) => m.kind.startsWith("candle")).map((m) => m.day)).toEqual([7, 14]);
+  });
+  it("sends exactly one combined day-18 notification", () => {
+    const reminders = reminderMilestonesFor("2026-11-01").filter((m) => m.day === 18);
+    expect(reminders).toEqual([{
+      kind: "lockdown", day: 18, date: "2026-11-19",
+      label: "Day 18: final candle, then lockdown. Stop turning, raise humidity, and keep the lid closed.",
+    }]);
+  });
+  it("keeps the day-21 hatch reminder", () => {
+    expect(reminderMilestonesFor("2026-11-01").find((m) => m.kind === "hatch")?.date).toBe("2026-11-22");
   });
 });

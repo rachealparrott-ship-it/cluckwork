@@ -1,5 +1,7 @@
 # Roadmap
 - [ ] Batch Today guidance, offline candling/hatch guides, and candling reminders on days 7, 14 and 18
+- [ ] Limit signed-in AI sexing helper to 10 uses per user per day with a database counter and written-guide fallback
+- [ ] Combine day-18 candling and lockdown into one notification
 - [x] 1 Home dashboard
 - [x] 2 New batch + incubators
 - [x] 3 Auto-calendar + reminders (shown when app is opened/running)

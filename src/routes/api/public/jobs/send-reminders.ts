@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
-import { milestonesFor } from "@/lib/schedule";
+import { reminderMilestonesFor } from "@/lib/schedule";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/firebase_messaging";
 
@@ -49,8 +49,14 @@ export const Route = createFileRoute("/api/public/jobs/send-reminders")({
           const user = byUser.get(b.user_id);
           if (!user) continue;
           const today = todayIn(user.tz);
-          for (const m of milestonesFor(b.set_date)) {
+          for (const m of reminderMilestonesFor(b.set_date)) {
             if (m.date !== today) continue;
+            if (m.kind === "lockdown") {
+              const { data: priorCandle, error: priorError } = await supabaseAdmin
+                .from("sent_push_reminders").select("batch_id").eq("batch_id", b.id).eq("kind", "candle3").maybeSingle();
+              if (priorError) { failures.push(priorError.message); continue; }
+              if (priorCandle) continue;
+            }
             // Claim this reminder once; skip if already sent.
             const { data: claimed } = await supabaseAdmin
               .from("sent_push_reminders")
@@ -64,7 +70,9 @@ export const Route = createFileRoute("/api/public/jobs/send-reminders")({
                 body: JSON.stringify({
                   message: {
                     token,
-                    notification: { title: `${m.label} today`, body: `${b.name} · day ${m.day}` },
+                    notification: m.kind === "lockdown"
+                      ? { title: b.name, body: m.label }
+                      : { title: `${m.label} today`, body: `${b.name} · day ${m.day}` },
                     data: { path: `/batches/${b.id}` },
                     webpush: { notification: { icon: "/icon-192.png" }, fcm_options: { link: `/batches/${b.id}` } },
                   },

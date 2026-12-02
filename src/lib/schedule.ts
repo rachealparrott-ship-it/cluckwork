@@ -55,6 +55,15 @@ export function milestonesFor(setDate: string): Milestone[] {
   return MILESTONES.map((m) => ({ ...m, date: addDays(setDate, m.day) }));
 }
 
+/** Keep calendar entries separate, but deliver one combined day-18 alert. */
+export function reminderMilestonesFor(setDate: string): Milestone[] {
+  return milestonesFor(setDate)
+    .filter((m) => m.kind !== "candle3")
+    .map((m) => m.kind === "lockdown"
+      ? { ...m, label: "Day 18: final candle, then lockdown. Stop turning, raise humidity, and keep the lid closed." }
+      : m);
+}
+
 export function localToday(): string {
   return toLocalIso(new Date());
 }

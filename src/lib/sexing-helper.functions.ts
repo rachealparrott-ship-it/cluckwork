@@ -29,7 +29,16 @@ ${guideToReference(sexingChicks)}`;
 export const explainSexingSigns = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => sexingInputSchema.parse(input))
-  .handler(async ({ data }): Promise<SexingResult> => {
+  .handler(async ({ data, context }): Promise<SexingResult> => {
+    // Atomic database claim: concurrent requests and other devices share the same daily allowance.
+    const { data: allowed, error: usageError } = await context.supabase.rpc("claim_sexing_helper_use");
+    if (usageError) {
+      console.error("sexing helper usage check failed", usageError.code);
+      return { ok: false, error: "Couldn't check your daily allowance. Please try again later." };
+    }
+    if (allowed !== true) {
+      return { ok: false, code: "daily-limit", error: "You've used your 10 helper checks for today. You can try again tomorrow — the written sexing guide is always here for you." };
+    }
     const { generateResponse, GatewayError, PaymentRequiredError, RateLimitError } = await import("@lovable.dev/ai-gateway");
     const ageDays = toAgeDays(data.age, data.ageUnit);
     const details = [

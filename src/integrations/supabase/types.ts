@@ -258,12 +258,34 @@ export type Database = {
         }
         Relationships: []
       }
+      sexing_helper_usage: {
+        Row: {
+          usage_day: string
+          user_id: string
+          uses: number
+        }
+        ComputedFields: never
+        Insert: {
+          usage_day: string
+          user_id: string
+          uses?: number
+        }
+        Update: {
+          usage_day?: string
+          user_id?: string
+          uses?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_sexing_helper_use: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

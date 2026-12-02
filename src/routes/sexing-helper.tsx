@@ -72,11 +72,14 @@ function HelperForm({ initialBreed }: { initialBreed: string }) {
   const [parents, setParents] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [dailyLimit, setDailyLimit] = useState(false);
   const [advice, setAdvice] = useState<SexingAdvice | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setError("");
+    setDailyLimit(false);
     const parsed = sexingInputSchema.safeParse({
       breed,
       breedUncertain,
@@ -97,7 +100,10 @@ function HelperForm({ initialBreed }: { initialBreed: string }) {
     try {
       const r = await explain({ data: parsed.data });
       if (r.ok) setAdvice(r.advice);
-      else setError(r.error);
+      else {
+        setError(r.error);
+        setDailyLimit(r.code === "daily-limit");
+      }
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -145,6 +151,7 @@ function HelperForm({ initialBreed }: { initialBreed: string }) {
           {busy ? "Thinking…" : "Explain the signs"}
         </button>
         {error && <p role="alert" className="font-semibold text-destructive">{error}</p>}
+        {dailyLimit && <Link to="/guides/$slug" params={{ slug: "sexing-chicks" }} className={`${btnSecondary} w-full`}>Read the written sexing guide</Link>}
       </form>
 
       {advice && <AdviceView advice={advice} />}

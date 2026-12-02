@@ -46,7 +46,7 @@ export interface SexingAdvice {
 
 export type SexingResult =
   | { ok: true; advice: SexingAdvice }
-  | { ok: false; error: string };
+  | { ok: false; error: string; code?: "daily-limit" };
 
 const RELIABILITIES = ["reliable", "fair", "hint"] as const;
 

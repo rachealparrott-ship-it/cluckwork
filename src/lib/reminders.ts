@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { localToday, milestonesFor } from "./schedule";
+import { localToday, reminderMilestonesFor } from "./schedule";
 import { pushEnabledHere } from "./push";
 
 export function notificationsSupported() {
@@ -19,10 +19,12 @@ export async function checkReminders() {
   const today = localToday();
   const batches = await db.batches.where("status").equals("active").toArray();
   for (const b of batches) {
-    for (const m of milestonesFor(b.setDate)) {
+    for (const m of reminderMilestonesFor(b.setDate)) {
       if (m.date !== today) continue;
       const key = `${b.id}:${m.kind}`;
       if (await db.reminders.get(key)) continue;
+      // An older version may already have delivered the separate final-candling alert.
+      if (m.kind === "lockdown" && await db.reminders.get(`${b.id}:candle3`)) continue;
       const body = `${b.name}: ${m.label} (day ${m.day})`;
       const reg = await navigator.serviceWorker?.getRegistration().catch(() => undefined);
       if (reg) reg.showNotification("Hatch & Flock", { body, icon: "/icon-192.png" });
